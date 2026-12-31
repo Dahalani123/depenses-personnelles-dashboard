@@ -42,3 +42,31 @@ def lister_budgets(mois):
 
     finally:
         connexion.close()
+    
+
+def suivre_budgets(mois):
+    connexion = ouvrir_connexion()
+
+    try:
+        lignes = connexion.execute(
+            """
+            SELECT
+                b.categorie,
+                b.montant AS budget,
+                COALESCE(SUM(o.montant), 0) AS depense
+            FROM budgets b
+            LEFT JOIN operations o
+                ON o.categorie = b.categorie
+                AND o.type = 'depense'
+                AND substr(o.date, 1, 7) = b.mois
+            WHERE b.mois = ?
+            GROUP BY b.categorie, b.montant
+            """,
+            (mois,),
+        ).fetchall()
+
+        return [dict(ligne) for ligne in lignes]
+
+    finally:
+        connexion.close()
+

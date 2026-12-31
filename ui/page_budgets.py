@@ -1,7 +1,10 @@
 
 import streamlit as st
 
-from services.budgets import enregistrer_budget, lister_budgets
+from services.budgets import (
+    enregistrer_budget,
+    suivre_budgets,
+)
 
 
 def afficher():
@@ -27,4 +30,22 @@ def afficher():
         except ValueError as erreur:
             st.error(str(erreur))
 
-    st.dataframe(lister_budgets(mois))
+    afficher_alertes(mois)
+
+
+def afficher_alertes(mois):
+    st.subheader("Suivi des budgets")
+
+    for ligne in suivre_budgets(mois):
+
+        texte = (
+            f"{ligne['categorie']} : "
+            f"{ligne['depense']} FCFA dépensés "
+            f"sur {ligne['budget']} FCFA"
+        )
+
+        if ligne["depense"] > ligne["budget"]:
+            st.error(f"Budget dépassé ! {texte}")
+
+        else:
+            st.success(texte)

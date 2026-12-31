@@ -33,7 +33,7 @@ def afficher():
             st.error(str(erreur))
 
     modifier_ou_supprimer()
-    st.dataframe(lister_operations())
+    filtrer()
 
 
 def modifier_ou_supprimer():
@@ -94,3 +94,28 @@ def modifier_ou_supprimer():
             st.rerun()
         else:
             st.warning("Cochez la case de confirmation.")
+
+
+def filtrer():
+    st.subheader("Liste et filtres")
+    debut, fin = None, None
+    if st.checkbox("Filtrer par période"):
+        debut = st.date_input("Du").isoformat()
+        fin = st.date_input("Au").isoformat()
+
+    categories = sorted({op["categorie"] for op in lister_operations()})
+    categorie = st.selectbox("Filtrer par catégorie",
+                             ["Toutes"] + categories)
+    moyen = st.selectbox("Filtrer par moyen de paiement",
+                         ["Tous"] + list(MOYENS))
+
+    resultats = lister_operations(
+        debut,
+        fin,
+        None if categorie == "Toutes" else categorie,
+        MOYENS.get(moyen),
+    )
+    if resultats:
+        st.dataframe(resultats)
+    else:
+        st.info("Aucune opération à afficher.")
